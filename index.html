@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Web Browser</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; background: #1e1e2e; color: #fff; }
+    .toolbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px; background: #2b2b3c; border-bottom: 1px solid #444;
+    }
+    .toolbar button {
+      background: #3b3b52; color: white; border: none; padding: 8px 12px;
+      border-radius: 6px; cursor: pointer; font-weight: bold;
+    }
+    .toolbar button:hover { background: #50506e; }
+    .url-bar {
+      flex: 1; padding: 8px 14px; border-radius: 20px; border: 1px solid #555;
+      background: #181824; color: white; font-size: 14px; outline: none;
+    }
+    .url-bar:focus { border-color: #6c8cff; }
+    .bookmarks {
+      display: flex; gap: 10px; padding: 6px 12px; background: #232333;
+      font-size: 13px; border-bottom: 1px solid #333; overflow-x: auto;
+    }
+    .bookmarks span {
+      cursor: pointer; padding: 4px 8px; border-radius: 4px; background: #323248;
+      white-space: nowrap;
+    }
+    .bookmarks span:hover { background: #484866; }
+    .viewport { flex: 1; position: relative; background: #fff; }
+    iframe { width: 100%; height: 100%; border: none; }
+    .home-screen {
+      position: absolute; inset: 0; background: #181824;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; padding: 20px; text-align: center;
+    }
+    .home-screen h1 { font-size: 2.2rem; color: #8aa4ff; }
+    .home-search {
+      display: flex; width: 100%; max-width: 500px; gap: 8px;
+    }
+    .home-search input {
+      flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid #555;
+      background: #2b2b3c; color: white; font-size: 16px; outline: none;
+    }
+    .home-search button {
+      padding: 12px 20px; border-radius: 24px; border: none;
+      background: #6c8cff; color: #111; font-weight: bold; cursor: pointer;
+    }
+    .note { font-size: 12px; color: #aaa; max-width: 480px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button onclick="goHome()" title="Home">⌂</button>
+    <button onclick="reloadFrame()" title="Reload">↻</button>
+    <input type="text" id="urlInput" class="url-bar" placeholder="Search Google or enter an embeddable URL (e.g. https://wikipedia.org)..." onkeydown="handleKey(event)">
+    <button onclick="navigate()">Go</button>
+    <button onclick="openExternal()" title="Open in real browser tab">↗</button>
+  </div>
+
+  <div class="bookmarks">
+    <span onclick="loadURL('https://wikipedia.org')">Wikipedia (Embed)</span>
+    <span onclick="loadURL('https://archive.org')">Internet Archive (Embed)</span>
+    <span onclick="window.open('https://google.com', '_blank')">Google (New Tab)</span>
+    <span onclick="window.open('https://youtube.com', '_blank')">YouTube (New Tab)</span>
+  </div>
+
+  <div class="viewport">
+    <div id="homeScreen" class="home-screen">
+      <h1>Web Explorer</h1>
+      <div class="home-search">
+        <input type="text" id="homeInput" placeholder="Search anything on Google..." onkeydown="if(event.key==='Enter') homeSearch()">
+        <button onclick="homeSearch()">Search</button>
+      </div>
+      <p class="note">
+        <strong>Tip:</strong> Typing a search query opens Google results in a new tab. Typing a full URL (like <code>https://wikipedia.org</code>) attempts to load it inside this frame, though major sites block embedding for security.
+      </p>
+    </div>
+    <iframe id="browserFrame" style="display:none;"></iframe>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
